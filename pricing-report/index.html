@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pricing Automation Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #1e1e2f;
+            color: white;
+            padding: 14px 20px;
+        }
+
+        h2 {
+            margin: 0 0 8px 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button, select {
+            padding: 6px 14px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #444;
+            color: white;
+        }
+
+        button.active {
+            background: #ff4081;
+            color: white;
+        }
+
+        button.channel {
+            background: #ddd;
+        }
+
+        button.channel.active {
+            background: #1976d2;
+            color: white;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .prices {
+            background: white;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .prices span {
+            display: inline-block;
+            margin-right: 14px;
+            font-weight: bold;
+        }
+
+        .image-wrapper {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .image-wrapper img {
+            width: 55% !important;
+            height: 50% !important;
+            object-fit: contain;     /* keep header visible */
+            border-radius: 4px;
+        }
+
+        .images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, 360px);
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .images img {
+            width: 100%;
+            height: auto;
+            max-height: 240px;
+            object-fit: contain;
+        }
+
+        .images img:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .image-label {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .channel-controls {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background: #eee;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Pricing Automation Report</h2>
+
+    <div class="controls">
+        <button id="prevBtn" class="secondary">◀ Prev</button>
+        <button id="nextBtn" class="secondary">Next ▶</button>
+
+        <select id="scenarioSelect"></select>
+
+        <button id="mopBtn" class="active">MOP</button>
+        <button id="staffBtn">STAFF</button>
+
+        <button id="plpBtn" class="active">PLP</button>
+        <button id="pdpBtn">PDP</button>
+    </div>
+</header>
+
+<div class="content">
+
+    <div class="prices" id="priceInfo"></div>
+
+    <div class="image-wrapper">
+        <img id="mainImage" src="" alt="Scenario Screenshot">
+    </div>
+
+    <div class="channel-controls">
+        <button class="channel active" onclick="setChannel('ARRIVAL')">ARRIVAL</button>
+        <button class="channel" onclick="setChannel('DEPARTURE')">DEPARTURE</button>
+        <button class="channel" onclick="setChannel('HOMEDELIVERYTRAVELLER')">HOMEDELIVERYTRAVELLER</button>
+        <button class="channel" onclick="setChannel('HOMEDELIVERYNONTRAVELLER')">HOMEDELIVERYNONTRAVELLER</button>
+        <button class="channel" onclick="setChannel('LANDSIDE')">LANDSIDE</button>
+    </div>
+
+</div>
+
+<footer>
+    Static Pricing Scenario Viewer
+</footer>
+
+<script>
+    let scenarios = [];
+    let currentScenarioIndex = 0;
+
+    let userType = "MOP";
+    let pageType = "PLP";
+    let channelType = "ARRIVAL";
+
+    fetch("data/price-scenarios.json")
+        .then(res => res.json())
+        .then(data => {
+            scenarios = data.scenarios;
+            initScenarioDropdown();
+            render();
+        });
+
+    function initScenarioDropdown() {
+        const select = document.getElementById("scenarioSelect");
+        select.innerHTML = "";
+
+        scenarios.forEach((s, i) => {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.text = `${i + 1}`;
+            select.appendChild(opt);
+        });
+
+        select.onchange = e => {
+            currentScenarioIndex = Number(e.target.value);
+            render();
+        };
+    }
+
+    function render() {
+        const scenario = scenarios[currentScenarioIndex];
+        document.getElementById("scenarioSelect").value = currentScenarioIndex;
+
+        renderPrices(scenario);
+        renderImage(currentScenarioIndex + 1); // folder = 1,2,3...
+    }
+
+    function renderPrices(scenario) {
+        const priceDiv = document.getElementById("priceInfo");
+
+        let html = `
+            <strong>Scenario:</strong> ${scenario.scenarioId}<br>
+            <strong>Offer ID:</strong> ${scenario.offer.id}
+            <strong>Product Code:</strong> ${scenario.offer.productCode}
+            <strong>Price:</strong> $${scenario.offer.price}
+            <strong>Gst Absorbed for traveller:</strong> ${scenario.offer.gstAbsorbedTraveller}
+            <strong>Gst Absorbed for non-traveller:</strong> ${scenario.offer.gstAbsorbedNonTraveller}<br>
+        `;
+
+        if (scenario.channels && scenario.channels.length > 0) {
+            scenario.channels.forEach(ch => {
+                html += `<span>${ch.channelCode}: ${ch.price}</span>`;
+                html += `<span>${ch.channelCode}: ${ch.originPrice}</span>`;
+                html += `<span>${ch.channelCode}: ${ch.discountPrice}</span>`;
+            });
+        } else {
+            html += `<i>No channel pricing defined</i>`;
+        }
+
+        priceDiv.innerHTML = html;
+    }
+
+    function renderImage(folderIndex) {
+        const img = document.getElementById("mainImage");
+        img.src = `scenarios/${folderIndex}/${userType}_${pageType}_${channelType}.png`;
+        img.onerror = () => {
+            img.src = "";
+            img.alt = "Screenshot not available";
+        };
+    }
+
+    // Navigation
+    document.getElementById("prevBtn").onclick = () => {
+        if (currentScenarioIndex > 0) {
+            currentScenarioIndex--;
+            render();
+        }
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+        if (currentScenarioIndex < scenarios.length - 1) {
+            currentScenarioIndex++;
+            render();
+        }
+    };
+
+    // User toggle
+    function setUser(user) {
+        userType = user;
+        document.getElementById("mopBtn").classList.toggle("active", user === "MOP");
+        document.getElementById("staffBtn").classList.toggle("active", user === "STAFF");
+        render();
+    }
+
+    document.getElementById("mopBtn").onclick = () => setUser("MOP");
+    document.getElementById("staffBtn").onclick = () => setUser("STAFF");
+
+    // Page toggle
+    function setPage(page) {
+        pageType = page;
+        document.getElementById("plpBtn").classList.toggle("active", page === "PLP");
+        document.getElementById("pdpBtn").classList.toggle("active", page === "PDP");
+        render();
+    }
+
+    document.getElementById("plpBtn").onclick = () => setPage("PLP");
+    document.getElementById("pdpBtn").onclick = () => setPage("PDP");
+
+    // Channel toggle
+    function setChannel(channel) {
+        channelType = channel;
+        document.querySelectorAll(".channel").forEach(b => b.classList.remove("active"));
+        event.target.classList.add("active");
+        render();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "SCN-001-basic-pricing",
+
+      "offer": {
+        "id": "21143062",
+        "price": 286,
+        "originPrice": 320,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": true,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": true,
+        "dutyApplicable": true
+      },
+
+      "channels": [
+        {
+          "channelCode": "ARRIVAL",
+          "price": 286,
+          "originPrice": 320,
+          "discountPrice": 250,
+          "committedStock": 100,
+          "gstAbsorbed": true,
+          "dutyAbsorbed": true
+        },
+        {
+          "channelCode": "DEPARTURE",
+          "price": 286,
+          "originPrice": 320,
+          "discountPrice": 260,
+          "committedStock": 80,
+          "gstAbsorbed": true,
+          "dutyAbsorbed": true
+        }
+      ],
+
+      "discounts": [
+        {
+          "currencyIso": "SGD",
+          "discountType": "PERCENTAGE",
+          "discountValue": 10,
+          "staff": false,
+          "priceOverride": false,
+          "startTime": "01.02.2026 00:00:00",
+          "endTime": "01.02.2026 00:00:00"
+        },
+        {
+          "currencyIso": "SGD",
+          "discountType": "PERCENTAGE",
+          "discountValue": 15,
+          "staff": true,
+          "priceOverride": false,
+          "startTime": "01.02.2026 00:00:00",
+          "endTime": "01.02.2026 00:00:00"
+        }
+      ],
+
+      "upcomingPrices": [
+        {
+          "upcomingPriceID":"ARRIVAL123456789",
+          "channelCode": "ARRIVAL",
+          "price": 300,
+          "originPrice": 340,
+          "startDate": "01.02.2026 00:00:00"
+        }
+      ]
+    },
+
+    {
+      "scenarioId": "SCN-002-no-discount",
+
+      "offer": {
+        "id": "21143062",
+        "price": 125,
+        "originPrice": 150,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": false,
+        "dutyApplicable": true
+      },
+
+      "channels": [],
+      "discounts": [],
+      "upcomingPrices": []
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "Only Offer Price Available",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [],
+      "discounts": [],
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "Offer Price & Origin Price",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "originPrice": 150,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [],
+      "discounts": [],
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "Offer Price, Discount Price & Origin Price",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "originPrice": 135,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [
+        {
+          "channelCode": "ARRIVAL",
+          "price": 135,
+          "originPrice": 135,
+          "discountPrice": 110.05
+        }
+      ],
+
+      "discounts": [],
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "Offer Price, Discount Price & Discount Stock",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "originPrice": 135,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [
+        {
+          "channelCode": "ARRIVAL",
+          "price": 135,
+          "originPrice": 135,
+          "discountPrice": 105,
+          "committedStock": 10
+        }
+      ],
+
+      "discounts": [],
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "Offer Price & Staff Price",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "originPrice": 135,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [],
+
+      "discounts": [
+        {
+          "currencyIso": "SGD",
+          "discountType": "FIXED",
+          "discountValue": 26,
+          "staff": true,
+          "priceOverride": true
+        }
+      ],
+
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "Offer Price & Customer Discount Row",
+
+      "offer": {
+        "id": "AUTO",
+        "price": 135,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [],
+
+      "discounts": [
+        {
+          "currencyIso": "SGD",
+          "discountType": "FIXED",
+          "discountValue": 35,
+          "staff": false,
+          "priceOverride": true
+        }
+      ],
+
+      "upcomingPrices": []
+    }
+  ]
+}

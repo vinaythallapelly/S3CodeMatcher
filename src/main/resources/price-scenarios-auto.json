@@ -1,0 +1,27 @@
+{
+  "scenarios" : [ {
+    "scenarioId" : "1",
+    "scenarioExplanation" : "Only offer price",
+    "offer" : {
+      "id" : "202312",
+      "productCode" : "mp00037001",
+      "price" : 50,
+      "originPrice" : 100
+    },
+    "channels" : [ ],
+    "discounts" : [ ],
+    "upcomingPrices" : [ ]
+  }, {
+    "scenarioId" : "2",
+    "scenarioExplanation" : "Offer price + discount Price",
+    "offer" : {
+      "id" : "202312",
+      "productCode" : "mp00037001",
+      "price" : 40,
+      "originPrice" : 100
+    },
+    "channels" : [ ],
+    "discounts" : [ ],
+    "upcomingPrices" : [ ]
+  } ]
+}

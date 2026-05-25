@@ -1,0 +1,87 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "Only with Offer price no price fields present.",
+      "offer": {
+        "id": "21060397",
+        "price": 125,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": false,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": false,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+      "channels": [],
+      "discounts": [],
+      "upcomingPrices": []
+    },
+    {
+      "scenarioId": "SCN-001-basic-pricing",
+
+      "offer": {
+        "id": "21060397",
+        "price": 286,
+        "originPrice": 320,
+        "gstAbsorbedTraveller": true,
+        "gstAbsorbedNonTraveller": true,
+        "dutyAbsorbedTraveller": true,
+        "dutyAbsorbedNonTraveller": true,
+        "dutyApplicable": true,
+        "productCode": "mp187566002"
+      },
+
+      "channels": [
+        {
+          "channelCode": "ARRIVAL",
+          "price": 286,
+          "originPrice": 320,
+          "discountPrice": 250,
+          "committedStock": 100,
+          "gstAbsorbed": true,
+          "dutyAbsorbed": true
+        },
+        {
+          "channelCode": "DEPARTURE",
+          "price": 286,
+          "originPrice": 320,
+          "discountPrice": 260,
+          "committedStock": 80,
+          "gstAbsorbed": true,
+          "dutyAbsorbed": true
+        }
+      ],
+
+      "discounts": [
+        {
+          "currencyIso": "SGD",
+          "discountType": "FIXED",
+          "discountValue": 10,
+          "staff": false,
+          "priceOverride": true,
+          "startTime": "01.02.2026 00:00:00",
+          "endTime": "01.10.2026 00:00:00"
+        },
+        {
+          "currencyIso": "SGD",
+          "discountType": "PERCENTAGE",
+          "discountValue": 15,
+          "staff": true,
+          "priceOverride": true,
+          "startTime": "01.01.2026 00:00:00",
+          "endTime": "01.02.2026 00:00:00"
+        }
+      ],
+
+      "upcomingPrices": [
+        {
+          "upcomingPriceID":"ARRIVAL123456789",
+          "channelCode": "ARRIVAL",
+          "price": 300,
+          "originPrice": 340,
+          "startDate": "01.02.2026 00:00:00"
+        }
+      ]
+    }
+  ]
+}

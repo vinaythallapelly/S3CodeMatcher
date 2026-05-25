@@ -1,0 +1,33 @@
+env=UAT2
+locale=en
+
+basic.auth.user=isc
+basic.auth.password=qD3Ftc
+
+category.code=beauty
+traveller.mode=TRAVELLER
+collection.type=HOMEDELIVERY_TRAVELLER
+headless=false
+
+#user details REGISTERED/GUEST STAFF/MOP
+user.type=REGISTERED
+user.role=MOP
+
+#staff user login
+auth.staff.email=v9vi99@gmail.com
+auth.staff.password=04Feb1998
+
+#mop user login details
+auth.mop.email=thallapellyvinay2022@gmail.com
+auth.mop.password=05May1998
+
+#flight info
+daysFromToday=5
+flightPrefix=TR
+flightType=DEPARTURE
+
+#payment info
+cardName=Vinay
+cardNumber=4111111111111111
+cvc=123
+otp=123456

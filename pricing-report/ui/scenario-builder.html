@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Price Scenario Builder</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        fieldset { margin-bottom: 20px; padding: 15px; }
+        legend { font-weight: bold; }
+        label { display: block; margin-top: 6px; }
+        input, select { width: 240px; }
+        textarea { width: 100%; height: 340px; margin-top: 10px; }
+        button { margin-top: 8px; }
+        .row { border: 1px solid #ccc; padding: 10px; margin-top: 10px; }
+        .error { color: red; font-size: 13px; margin-top: 6px; }
+        .hidden { display: none; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        small { color: #666; }
+    </style>
+</head>
+
+<body>
+
+<h2>Price Scenario Builder</h2>
+
+<!-- ================= OFFER ================= -->
+<fieldset>
+    <legend>Offer</legend>
+
+    <label>Offer ID <input id="offerId"></label>
+    <label>Product Code <input id="productCode"></label>
+    <label>Price <input type="number" id="price"></label>
+    <label>Origin Price <input type="number" id="originPrice"></label>
+
+    <div class="grid">
+        <div>
+            <label>Discount Price <input type="number" id="discountPrice"></label>
+            <label>Discount Start <input id="discountStart" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+            <label>Discount End <input id="discountEnd" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+        </div>
+        <div>
+            <label>Staff Price <input type="number" id="staffPrice"></label>
+            <label>Staff Price Start <input id="staffStart" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+            <label>Staff Price End <input id="staffEnd" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+        </div>
+    </div>
+
+    <label><input type="checkbox" id="gstTraveller"> GST Absorbed Traveller</label>
+    <label><input type="checkbox" id="gstNonTraveller"> GST Absorbed Non-Traveller</label>
+
+    <h4>Customer Discount Stock</h4>
+    <button onclick="toggleCustomerStock()">Add / Remove</button>
+    <div id="custStock" class="row hidden">
+        <label>Price ID <input id="discPriceId"></label>
+        <label>Committed <input type="number" id="discCommitted"></label>
+        <label>Available <input type="number" id="discAvailable"></label>
+        <label>Unit Sold <input type="number" id="discSold"></label>
+    </div>
+
+    <h4>Staff Discount Stock</h4>
+    <button onclick="toggleStaffStock()">Add / Remove</button>
+    <div id="staffStock" class="row hidden">
+        <label>Price ID <input id="staffPriceId"></label>
+        <label>Committed <input type="number" id="staffCommitted"></label>
+        <label>Available <input type="number" id="staffAvailable"></label>
+        <label>Unit Sold <input type="number" id="staffSold"></label>
+    </div>
+
+    <div id="offerErr" class="error"></div>
+</fieldset>
+
+<!-- ================= CHANNELS ================= -->
+<fieldset>
+    <legend>Channels</legend>
+    <div id="channels"></div>
+    <button onclick="addChannel()">+ Add Channel</button>
+    <div id="channelErr" class="error"></div>
+</fieldset>
+
+<!-- ================= DISCOUNTS ================= -->
+<fieldset>
+    <legend>Discounts</legend>
+    <div id="discounts"></div>
+    <button onclick="addDiscount()">+ Add Discount</button>
+    <div id="discountErr" class="error"></div>
+</fieldset>
+
+<!-- ================= UPCOMING ================= -->
+<fieldset>
+    <legend>Upcoming Prices</legend>
+    <div id="upcomings"></div>
+    <button onclick="addUpcoming()">+ Add Upcoming</button>
+    <div id="upErr" class="error"></div>
+</fieldset>
+
+<button onclick="generate()">Generate JSON</button>
+<button onclick="saveScenario()">Save Scenario JSON</button>
+<script>
+    let scenarioCounter = 1;
+
+    function saveScenario() {
+      if (!output.value) {
+        alert("Generate JSON first");
+        return;
+      }
+
+      const now = new Date();
+      const ts =
+        now.getFullYear() +
+        String(now.getMonth()+1).padStart(2,'0') +
+        String(now.getDate()).padStart(2,'0') + "-" +
+        String(now.getHours()).padStart(2,'0') +
+        String(now.getMinutes()).padStart(2,'0') +
+        String(now.getSeconds()).padStart(2,'0');
+
+      const filename = `price-scenario-${ts}.json`;
+
+      const blob = new Blob([output.value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+
+      URL.revokeObjectURL(url);
+    }
+</script>
+
+<textarea id="output"></textarea>
+
+<script>
+    const DATE_REGEX = /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$/;
+    let customerStockEnabled = false;
+    let staffStockEnabled = false;
+
+    function clean(v){
+      if(v === null || v === undefined) return undefined;
+      if(typeof v === "string" && v.trim() === "") return undefined;
+      return isNaN(v) ? v : Number(v);
+    }
+    function validDate(v){ return !v || DATE_REGEX.test(v); }
+
+    function toggleCustomerStock(){
+      customerStockEnabled = !customerStockEnabled;
+      custStock.classList.toggle("hidden");
+    }
+    function toggleStaffStock(){
+      staffStockEnabled = !staffStockEnabled;
+      staffStock.classList.toggle("hidden");
+    }
+
+    /* ADD ROWS */
+
+    function addChannel(){
+      channels.innerHTML += `
+      <div class="row">
+        <label>Channel
+          <select class="cc">
+            <option value=""></option>
+            <option>ARRIVAL</option><option>DEPARTURE</option><option>NONTRAVELLER</option>
+            <option>ARRIVAL_STAFF</option><option>DEPARTURE_STAFF</option><option>NONTRAVELLER_STAFF</option>
+          </select>
+        </label>
+        <div class="grid">
+          <div>
+            <label>Price <input class="p"></label>
+            <label>Discount Price <input class="dp"></label>
+            <label>Discount Start <input class="ds" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+            <label>Discount End <input class="de" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+          </div>
+          <div>
+            <label>Origin Price <input class="op"></label>
+            <label>Price ID <input class="pid"></label>
+            <label>Committed <input class="cs"></label>
+            <label>Available <input class="as"></label>
+            <label>Unit Sold <input class="us"></label>
+          </div>
+        </div>
+        <button onclick="this.parentNode.remove()">Remove</button>
+      </div>`;
+    }
+
+    function addDiscount(){
+      discounts.innerHTML += `
+      <div class="row">
+        <label>Type
+          <select class="dt" onchange="calcDiscount(this)">
+            <option value=""></option>
+            <option>FIXED</option>
+            <option>PERCENTAGE</option>
+          </select>
+        </label>
+        <div class="grid">
+          <div>
+            <label>Value <input class="dv" oninput="calcDiscount(this)"></label>
+            <label>Selling Price <input class="sp" readonly></label>
+            <label>Start <input class="st" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+          </div>
+          <div>
+            <label><input type="checkbox" class="ds"> Staff</label>
+            <label>End <input class="et" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+          </div>
+        </div>
+        <button onclick="this.parentNode.remove()">Remove</button>
+      </div>`;
+    }
+
+    function addUpcoming(){
+      upcomings.innerHTML += `
+      <div class="row">
+        <label>Channel
+          <select class="uc">
+            <option value=""></option>
+            <option>ARRIVAL</option><option>DEPARTURE</option><option>NONTRAVELLER</option>
+            <option>ARRIVAL_STAFF</option><option>DEPARTURE_STAFF</option><option>NONTRAVELLER_STAFF</option>
+            <option>ALL</option><option>ALL_STAFF</option>
+          </select>
+        </label>
+        <div class="grid">
+          <div>
+            <label>Price <input class="p"></label>
+            <label>Discount Price <input class="dp"></label>
+            <label>Start <input class="st" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+            <label>End <input class="et" placeholder="dd.MM.yyyy HH:mm:ss"></label>
+          </div>
+          <div>
+            <label>Origin Price <input class="op"></label>
+            <label>Price ID <input class="pid"></label>
+            <label>Committed <input class="cs"></label>
+            <label>Available <input class="as"></label>
+            <label>Unit Sold <input class="us"></label>
+          </div>
+        </div>
+        <button onclick="this.parentNode.remove()">Remove</button>
+      </div>`;
+    }
+
+    /* DISCOUNT CALC */
+
+    function calcDiscount(el){
+      const r = el.closest(".row");
+      const type = r.querySelector(".dt").value;
+      const val = clean(r.querySelector(".dv").value);
+      const base = clean(price.value);
+      if(!type || val === undefined || base === undefined) return;
+      r.querySelector(".sp").value =
+        type === "FIXED" ? base - val : base - (base * val / 100);
+    }
+
+    /* GENERATE */
+
+    function generate(){
+      offerErr.textContent = channelErr.textContent =
+      discountErr.textContent = upErr.textContent = "";
+
+      if(!offerId.value || !productCode.value || !price.value){
+        offerErr.textContent = "Offer ID, Product Code and Price are mandatory";
+        return;
+      }
+
+      if(!validDate(discountStart.value) || !validDate(discountEnd.value) ||
+         !validDate(staffStart.value) || !validDate(staffEnd.value)){
+        offerErr.textContent = "Offer dates must be dd.MM.yyyy HH:mm:ss";
+        return;
+      }
+
+      if(customerStockEnabled){
+        if(!discountPrice.value){
+          offerErr.textContent = "Discount Price required for customer discount stock";
+          return;
+        }
+        if(!discPriceId.value || !discCommitted.value || !discAvailable.value || !discSold.value){
+          offerErr.textContent = "All customer discount stock fields mandatory";
+          return;
+        }
+      }
+
+      if(staffStockEnabled){
+        if(!staffPrice.value){
+          offerErr.textContent = "Staff Price required for staff discount stock";
+          return;
+        }
+        if(!staffPriceId.value || !staffCommitted.value || !staffAvailable.value || !staffSold.value){
+          offerErr.textContent = "All staff discount stock fields mandatory";
+          return;
+        }
+      }
+
+      const offer = {};
+      ["offerId","productCode","price","originPrice","discountPrice","staffPrice"]
+        .forEach(id => {
+          const v = clean(document.getElementById(id).value);
+          if(v !== undefined) offer[id==="offerId"?"id":id] = v;
+        });
+
+      if(clean(discountStart.value)) offer.discountStartDate = discountStart.value;
+      if(clean(discountEnd.value)) offer.discountEndDate = discountEnd.value;
+      if(clean(staffStart.value)) offer.staffPriceStartDate = staffStart.value;
+      if(clean(staffEnd.value)) offer.staffPriceEndDate = staffEnd.value;
+
+      offer.gstAbsorbedTraveller = gstTraveller.checked;
+      offer.gstAbsorbedNonTraveller = gstNonTraveller.checked;
+
+      if(customerStockEnabled){
+        Object.assign(offer,{
+          discountCommittedStock:clean(discCommitted.value),
+          availableDiscountCommittedStock:clean(discAvailable.value),
+          discountUnitSold:clean(discSold.value),
+          discountCommittedStockPriceID:clean(discPriceId.value)
+        });
+      }
+      if(staffStockEnabled){
+        Object.assign(offer,{
+          staffDiscountCommittedStock:clean(staffCommitted.value),
+          availableStaffDiscountCommittedStock:clean(staffAvailable.value),
+          staffDiscountUnitSold:clean(staffSold.value),
+          staffDiscountCommittedStockPriceID:clean(staffPriceId.value)
+        });
+      }
+
+      const channelsArr=[];
+      for(const r of document.querySelectorAll("#channels .row")){
+        const code = r.querySelector(".cc").value;
+        if(!code) continue;
+
+        if(!r.querySelector(".p").value || !r.querySelector(".op").value){
+          channelErr.textContent="Channel price & origin mandatory";
+          return;
+        }
+        if(!validDate(r.querySelector(".ds").value) || !validDate(r.querySelector(".de").value)){
+          channelErr.textContent="Channel dates must be dd.MM.yyyy HH:mm:ss";
+          return;
+        }
+
+        const ch = { channelCode: code };
+        ["p","op","dp","pid","cs","as","us"].forEach(c=>{
+          const v = clean(r.querySelector("."+c).value);
+          if(v !== undefined){
+            const map={p:"price",op:"originPrice",dp:"discountPrice",pid:"priceID",
+                       cs:"committedStock",as:"availableCommittedStock",us:"unitSold"};
+            ch[map[c]] = v;
+          }
+        });
+        if(clean(r.querySelector(".ds").value)) ch.discountStartDate = r.querySelector(".ds").value;
+        if(clean(r.querySelector(".de").value)) ch.discountEndDate = r.querySelector(".de").value;
+
+        channelsArr.push(ch);
+      }
+
+      const discountsArr=[];
+      for(const r of document.querySelectorAll("#discounts .row")){
+        const type = r.querySelector(".dt").value;
+        if(!type) continue;
+        if(!validDate(r.querySelector(".st").value) || !validDate(r.querySelector(".et").value)){
+          discountErr.textContent="Discount dates must be dd.MM.yyyy HH:mm:ss";
+          return;
+        }
+        discountsArr.push({
+          currencyIso:"SGD",
+          discountType:type,
+          discountValue:clean(r.querySelector(".dv").value),
+          sellingPrice:clean(r.querySelector(".sp").value),
+          staff:r.querySelector(".ds").checked,
+          priceOverride:true,
+          startTime:r.querySelector(".st").value,
+          endTime:r.querySelector(".et").value
+        });
+      }
+
+      const upcomingArr=[];
+      for(const r of document.querySelectorAll("#upcomings .row")){
+        const code = r.querySelector(".uc").value;
+        if(!code) continue;
+        if(!r.querySelector(".p").value || !r.querySelector(".op").value || !r.querySelector(".st").value){
+          upErr.textContent="Upcoming price, origin & start mandatory";
+          return;
+        }
+        if(!validDate(r.querySelector(".st").value) || !validDate(r.querySelector(".et").value)){
+          upErr.textContent="Upcoming dates must be dd.MM.yyyy HH:mm:ss";
+          return;
+        }
+        const up={ channelCode:code };
+        ["p","op","dp","pid","cs","as","us"].forEach(c=>{
+          const v = clean(r.querySelector("."+c).value);
+          if(v !== undefined){
+            const map={p:"price",op:"originPrice",dp:"discountPrice",pid:"priceID",
+                       cs:"committedStock",as:"availableCommittedStock",us:"unitSold"};
+            up[map[c]] = v;
+          }
+        });
+        up.startDate = r.querySelector(".st").value;
+        if(clean(r.querySelector(".et").value)) up.endDate = r.querySelector(".et").value;
+        upcomingArr.push(up);
+      }
+
+      output.value = JSON.stringify({
+        scenarios:[{
+          scenarioId:"MANUAL_SCENARIO",
+          offer,
+          channels:channelsArr,
+          discounts:discountsArr,
+          upcomingPrices:upcomingArr
+        }]
+      }, null, 2);
+    }
+</script>
+
+</body>
+</html>

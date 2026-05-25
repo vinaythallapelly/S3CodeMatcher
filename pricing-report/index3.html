@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pricing Automation – Grid View</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: #1e1e2f;
+            color: white;
+            padding: 14px 20px;
+        }
+
+        header h2 {
+            margin: 0 0 8px 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button, select {
+            padding: 6px 14px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        button.secondary {
+            background: #444;
+            color: white;
+        }
+
+        button.active {
+            background: #ff4081;
+            color: white;
+        }
+
+        /* ===== CONTENT ===== */
+        .content {
+            padding: 20px;
+        }
+
+        .prices {
+            background: white;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        /* ===== GRID ===== */
+        .grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 8px;
+            padding: 8px;
+            width: 100%;
+            min-width: 280px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .image-card.bottom {
+            width: 100%;
+        }
+
+        .image-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .image-box {
+            height: 500px;
+            border: 1px solid #ddd;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .no-image {
+            font-size: 13px;
+            color: #999;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background: #eee;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Pricing Automation Report – Grid View</h2>
+
+    <div class="controls">
+        <button id="prevBtn" class="secondary">◀ Prev</button>
+        <button id="nextBtn" class="secondary">Next ▶</button>
+
+        <select id="scenarioSelect"></select>
+
+        <button id="mopBtn" class="active">MOP</button>
+        <button id="staffBtn">STAFF</button>
+
+        <button id="plpBtn" class="active">PLP</button>
+        <button id="pdpBtn">PDP</button>
+    </div>
+</header>
+
+<div class="content">
+
+    <!-- PRICE SUMMARY -->
+    <div class="prices" id="priceInfo"></div>
+
+    <!-- IMAGE GRID -->
+    <div class="grid">
+
+        <!-- TOP ROW (3) -->
+        <div class="row">
+            <div class="image-card">
+                <div class="image-title">ARRIVAL</div>
+                <div class="image-box"><img id="img-ARRIVAL"></div>
+            </div>
+
+            <div class="image-card">
+                <div class="image-title">DEPARTURE</div>
+                <div class="image-box"><img id="img-DEPARTURE"></div>
+            </div>
+
+            <div class="image-card">
+                <div class="image-title">HOMEDELIVERY TRAVELLER</div>
+                <div class="image-box"><img id="img-HOMEDELIVERYTRAVELLER"></div>
+            </div>
+        </div>
+
+        <!-- BOTTOM ROW (2) -->
+        <div class="row">
+            <div class="image-card bottom">
+                <div class="image-title">HOMEDELIVERY NON-TRAVELLER</div>
+                <div class="image-box"><img id="img-HOMEDELIVERYNONTRAVELLER"></div>
+            </div>
+
+            <div class="image-card bottom">
+                <div class="image-title">LANDSIDE</div>
+                <div class="image-box"><img id="img-LANDSIDE"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    Static Pricing Scenario Viewer – 5 Image Comparison
+</footer>
+
+<script>
+    let scenarios = [];
+    let currentScenarioIndex = 0;
+
+    let userType = "MOP";
+    let pageType = "PLP";
+
+    const CHANNELS = [
+        "ARRIVAL",
+        "DEPARTURE",
+        "HOMEDELIVERYTRAVELLER",
+        "HOMEDELIVERYNONTRAVELLER",
+        "LANDSIDE"
+    ];
+
+    /* ===== LOAD JSON ===== */
+    fetch("data/price-scenarios.json")
+        .then(res => res.json())
+        .then(data => {
+            scenarios = data.scenarios;
+            initScenarioDropdown();
+            render();
+        });
+
+    function initScenarioDropdown() {
+        const select = document.getElementById("scenarioSelect");
+        select.innerHTML = "";
+        scenarios.forEach((s, i) => {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.text = i + 1;
+            select.appendChild(opt);
+        });
+        select.onchange = e => {
+            currentScenarioIndex = Number(e.target.value);
+            render();
+        };
+    }
+
+    /* ===== RENDER ===== */
+    function render() {
+        const scenario = scenarios[currentScenarioIndex];
+        document.getElementById("scenarioSelect").value = currentScenarioIndex;
+
+        renderPrices(scenario);
+        renderImages(currentScenarioIndex + 1);
+    }
+
+    /* ===== PRICE INFO ===== */
+    function renderPrices(s) {
+        document.getElementById("priceInfo").innerHTML = `
+            <b>Scenario:</b> ${s.scenarioId}<br>
+            <b>Offer ID:</b> ${s.offer.id} |
+            <b>Product:</b> ${s.offer.productCode} |
+            <b>Price:</b> ${s.offer.price}
+        `;
+    }
+
+    /* ===== IMAGES ===== */
+    function renderImages(folderIndex) {
+        CHANNELS.forEach(ch => {
+            const img = document.getElementById("img-" + ch);
+            const path = `scenarios/${folderIndex}/${userType}_${pageType}_${ch}.png`;
+            img.src = path;
+            img.onerror = () => {
+                img.src = "";
+                img.parentElement.innerHTML = `<div class="no-image">No Screenshot</div>`;
+            };
+        });
+    }
+
+    /* ===== NAV ===== */
+    document.getElementById("prevBtn").onclick = () => {
+        if (currentScenarioIndex > 0) {
+            currentScenarioIndex--;
+            render();
+        }
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+        if (currentScenarioIndex < scenarios.length - 1) {
+            currentScenarioIndex++;
+            render();
+        }
+    };
+
+    /* ===== TOGGLES ===== */
+    function setUser(u) {
+        userType = u;
+        document.getElementById("mopBtn").classList.toggle("active", u === "MOP");
+        document.getElementById("staffBtn").classList.toggle("active", u === "STAFF");
+        render();
+    }
+
+    function setPage(p) {
+        pageType = p;
+        document.getElementById("plpBtn").classList.toggle("active", p === "PLP");
+        document.getElementById("pdpBtn").classList.toggle("active", p === "PDP");
+        render();
+    }
+
+    document.getElementById("mopBtn").onclick = () => setUser("MOP");
+    document.getElementById("staffBtn").onclick = () => setUser("STAFF");
+    document.getElementById("plpBtn").onclick = () => setPage("PLP");
+    document.getElementById("pdpBtn").onclick = () => setPage("PDP");
+</script>
+
+</body>
+</html>
